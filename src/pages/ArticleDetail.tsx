@@ -18,7 +18,7 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { BlogSidebar } from '@/components/blog/blog-sidebar'
 import { ArticleCard } from '@/components/blog/article-card'
-import { ArticleToc } from '@/components/blog/article-toc'
+
 
 import { useArticleStatsStorage } from '@/hooks/use-article-stats-storage'
 import { NumberCounter } from '@/components/ui/number-counter'
@@ -44,6 +44,29 @@ const getAuthorInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
 
+// 从 Markdown 内容中提取标题
+const extractHeadingsFromMarkdown = (content: string) => {
+  const headings: Array<{ id: string; text: string; level: number }> = []
+  const lines = content.split('\n')
+  
+  lines.forEach((line, index) => {
+    const match = line.match(/^(#{1,6})\s+(.+)$/)
+    if (match) {
+      const level = match[1].length
+      const text = match[2].trim()
+      const id = `heading-${index}-${text.toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-')}`
+      
+      headings.push({
+        id,
+        text,
+        level
+      })
+    }
+  })
+  
+  return headings
+}
+
 export function ArticleDetail() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
@@ -53,6 +76,11 @@ export function ArticleDetail() {
   const [isLiked, setIsLiked] = React.useState(false)
   const [isBookmarked, setIsBookmarked] = React.useState(false)
   const [comment, setComment] = React.useState('')
+  const [headings, setHeadings] = React.useState<Array<{
+    id: string;
+    text: string;
+    level: number;
+  }>>([])
   
   // 获取文章统计数据（包含本地存储）
   const { displayStats } = useArticleStatsStorage(article?.slug || article?.id || '')
@@ -71,6 +99,12 @@ export function ArticleDetail() {
         // 根据 ID 获取文章
         const currentArticle = await getPostById(id)
         setArticle(currentArticle)
+        
+        // 提取文章标题
+        if (currentArticle?.content) {
+          const extractedHeadings = extractHeadingsFromMarkdown(currentArticle.content)
+          setHeadings(extractedHeadings)
+        }
         
         // 加载相关文章
         const allPosts = await loadAllPosts()
@@ -499,12 +533,8 @@ export function ArticleDetail() {
           </article>
 
           {/* 侧边栏 */}
-          <aside className="lg:col-span-1 space-y-6">
-            {/* 文章目录 */}
-            <ArticleToc />
-            
-            {/* 其他侧边栏内容 */}
-            <BlogSidebar />
+          <aside className="lg:col-span-1">
+            <BlogSidebar headings={headings} />
           </aside>
         </div>
       </main>

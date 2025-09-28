@@ -86,7 +86,6 @@ export function UserProfile({ className }: UserProfileProps) {
           {/* 用户名 */}
           <div>
             <h3 className="font-semibold text-lg">xxh</h3>
-            <p className="text-sm text-muted-foreground">Protect What You Love.</p>
           </div>
 
           {/* 简介 */}

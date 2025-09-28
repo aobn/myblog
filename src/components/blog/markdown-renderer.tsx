@@ -21,6 +21,14 @@ interface MarkdownRendererProps {
 
 export default function MarkdownRenderer({ content, className = '', highlightQuery }: MarkdownRendererProps) {
   
+  // 生成标题 ID 的辅助函数
+  const generateHeadingId = (children: React.ReactNode, level: number): string => {
+    const text = React.Children.toArray(children).join('').toString()
+    const lines = content.split('\n')
+    const lineIndex = lines.findIndex(line => line.includes(text) && line.startsWith('#'.repeat(level)))
+    return `heading-${lineIndex}-${text.toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-')}`
+  }
+  
   // 高亮文本的辅助函数
   const renderHighlightedText = (children: React.ReactNode): React.ReactNode => {
     if (!highlightQuery || typeof children !== 'string') {
@@ -35,27 +43,66 @@ export default function MarkdownRenderer({ content, className = '', highlightQue
         rehypePlugins={[rehypeHighlight]}
         components={{
           // 自定义标题渲染
-          h1: (props: any) => (
-            <h1 className="text-3xl font-bold mb-6 mt-8 text-foreground border-b pb-2">
-              {React.Children.map(props.children, (child) => 
-                typeof child === 'string' ? renderHighlightedText(child) : child
-              )}
-            </h1>
-          ),
-          h2: (props: any) => (
-            <h2 className="text-2xl font-semibold mb-4 mt-8 text-foreground">
-              {React.Children.map(props.children, (child) => 
-                typeof child === 'string' ? renderHighlightedText(child) : child
-              )}
-            </h2>
-          ),
-          h3: (props: any) => (
-            <h3 className="text-xl font-semibold mb-3 mt-6 text-foreground">
-              {React.Children.map(props.children, (child) => 
-                typeof child === 'string' ? renderHighlightedText(child) : child
-              )}
-            </h3>
-          ),
+          h1: (props: any) => {
+            const id = generateHeadingId(props.children, 1)
+            return (
+              <h1 id={id} className="text-3xl font-bold mb-6 mt-8 text-foreground border-b pb-2">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h1>
+            )
+          },
+          h2: (props: any) => {
+            const id = generateHeadingId(props.children, 2)
+            return (
+              <h2 id={id} className="text-2xl font-semibold mb-4 mt-8 text-foreground">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h2>
+            )
+          },
+          h3: (props: any) => {
+            const id = generateHeadingId(props.children, 3)
+            return (
+              <h3 id={id} className="text-xl font-semibold mb-3 mt-6 text-foreground">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h3>
+            )
+          },
+          h4: (props: any) => {
+            const id = generateHeadingId(props.children, 4)
+            return (
+              <h4 id={id} className="text-lg font-semibold mb-2 mt-4 text-foreground">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h4>
+            )
+          },
+          h5: (props: any) => {
+            const id = generateHeadingId(props.children, 5)
+            return (
+              <h5 id={id} className="text-base font-semibold mb-2 mt-4 text-foreground">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h5>
+            )
+          },
+          h6: (props: any) => {
+            const id = generateHeadingId(props.children, 6)
+            return (
+              <h6 id={id} className="text-sm font-semibold mb-2 mt-4 text-foreground">
+                {React.Children.map(props.children, (child) => 
+                  typeof child === 'string' ? renderHighlightedText(child) : child
+                )}
+              </h6>
+            )
+          },
           
           // 自定义段落渲染
           p: (props: any) => (

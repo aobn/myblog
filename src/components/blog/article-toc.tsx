@@ -19,22 +19,49 @@ interface TocItem {
 
 interface ArticleTocProps {
   className?: string
+  headings?: Array<{
+    id: string;
+    text: string;
+    level: number;
+  }>;
 }
 
-export function ArticleToc({ className }: ArticleTocProps) {
+export function ArticleToc({ className, headings }: ArticleTocProps) {
   const [tocItems, setTocItems] = React.useState<TocItem[]>([])
   const [activeId, setActiveId] = React.useState<string>('')
 
   // 生成目录
   React.useEffect(() => {
     const generateToc = () => {
+      // 如果传入了 headings props，优先使用
+      if (headings && headings.length > 0) {
+        const items: TocItem[] = []
+        
+        headings.forEach((heading) => {
+          // 查找对应的 DOM 元素
+          const element = document.getElementById(heading.id)
+          if (element) {
+            items.push({
+              id: heading.id,
+              text: heading.text,
+              level: heading.level,
+              element: element as HTMLElement
+            })
+          }
+        })
+        
+        setTocItems(items)
+        return
+      }
+
+      // 回退到 DOM 查询模式
       const articleContent = document.querySelector('.markdown-content')
       if (!articleContent) return
 
-      const headings = articleContent.querySelectorAll('h1, h2, h3, h4, h5, h6')
+      const domHeadings = articleContent.querySelectorAll('h1, h2, h3, h4, h5, h6')
       const items: TocItem[] = []
 
-      headings.forEach((heading, index) => {
+      domHeadings.forEach((heading, index) => {
         const level = parseInt(heading.tagName.charAt(1))
         const text = heading.textContent || ''
         const id = heading.id || `heading-${index}`
@@ -58,7 +85,7 @@ export function ArticleToc({ className }: ArticleTocProps) {
     // 延迟生成目录，确保内容已渲染
     const timer = setTimeout(generateToc, 500)
     return () => clearTimeout(timer)
-  }, [])
+  }, [headings])
 
   // 监听滚动，高亮当前章节
   React.useEffect(() => {
@@ -110,7 +137,7 @@ export function ArticleToc({ className }: ArticleTocProps) {
   }
 
   return (
-    <Card className={cn("sticky top-4", className)}>
+    <Card className={cn(className)}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <List className="h-4 w-4" />

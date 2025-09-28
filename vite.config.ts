@@ -12,11 +12,9 @@ export default defineConfig({
     },
   },
   server: {
-    // 添加允许的主机
-    allowedHosts: [
-      'ikc.qzz.io',  // 允许访问的主机
-      // 可以添加其他需要允许的主机
-    ],
+    host: '0.0.0.0', // 允许所有主机访问
+    // 使用 true 来允许所有主机
+    allowedHosts: true,
     // 代理配置
     proxy: {
       '/api/baidu': {
